@@ -7,6 +7,9 @@ app.use(express.json());
 
 const PORT = 3000;
 
+let transactions = [];
+let nextTransactionId = 1;
+
 app.get("/", (req, res) => {
   res.json({
     message: "Cash Flow Tracker API is running!",
@@ -18,6 +21,45 @@ app.get("/health", (req, res) => {
     status: "OK",
     message: "API is healthy",
   });
+});
+
+app.get("/transactions", (req, res) => {
+  res.json(transactions);
+});
+
+app.post("/transactions", (req, res) => {
+  const { type, amount, category, date, notes } = req.body;
+
+  if (!["income", "expense"].includes(type)) {
+    return res.status(400).json({
+      error: "Type must be income or expense.",
+    });
+  }
+
+  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
+    return res.status(400).json({
+      error: "Amount must be a positive number.",
+    });
+  }
+
+  if (typeof category !== "string" || category.trim() === "") {
+    return res.status(400).json({
+      error: "Category is required.",
+    });
+  }
+
+  const transaction = {
+    id: nextTransactionId++,
+    type,
+    amount,
+    category: category.trim(),
+    date: date || new Date().toISOString().slice(0, 10),
+    notes: typeof notes === "string" ? notes.trim() : "",
+  };
+
+  transactions.push(transaction);
+
+  res.status(201).json(transaction);
 });
 
 app.post("/test", (req, res) => {
