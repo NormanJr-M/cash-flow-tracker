@@ -86,6 +86,41 @@ function App() {
     }
   }
 
+  async function handleDelete(transactionId) {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this transaction?",
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `http://localhost:3000/transactions/${transactionId}`,
+        {
+          method: "DELETE",
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not delete transaction.");
+      }
+
+      setTransactions((currentTransactions) =>
+        currentTransactions.filter(
+          (transaction) => transaction.id !== transactionId,
+        ),
+      );
+
+      setFormMessage("Transaction deleted successfully.");
+    } catch (error) {
+      setFormMessage(error.message || "Could not connect to the API.");
+    }
+  }
+
   return (
     <main>
       <h1>Cash Flow Tracker</h1>
@@ -173,6 +208,12 @@ function App() {
               {transaction.date} - {transaction.category} - {transaction.type} -
               R{transaction.amount.toFixed(2)}
               {transaction.notes && ` - ${transaction.notes}`}
+              <button
+                type="button"
+                onClick={() => handleDelete(transaction.id)}
+              >
+                Delete
+              </button>
             </li>
           ))}
         </ul>

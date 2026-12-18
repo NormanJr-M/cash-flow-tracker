@@ -27,6 +27,27 @@ app.get("/transactions", (req, res) => {
   res.json(transactions);
 });
 
+app.delete("/transactions/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  const transactionIndex = transactions.findIndex(
+    (transaction) => transaction.id === id,
+  );
+
+  if (transactionIndex === -1) {
+    return res.status(404).json({
+      error: "Transaction not found.",
+    });
+  }
+
+  const deletedTransaction = transactions.splice(transactionIndex, 1)[0];
+
+  res.json({
+    message: "Transaction deleted successfully.",
+    transaction: deletedTransaction,
+  });
+});
+
 app.post("/transactions", (req, res) => {
   const { type, amount, category, date, notes } = req.body;
 
