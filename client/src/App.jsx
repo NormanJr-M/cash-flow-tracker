@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./App.css";
 
 function App() {
   const [transactions, setTransactions] = useState([]);
@@ -12,6 +13,36 @@ function App() {
   const [formMessage, setFormMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [selectedMonth, setSelectedMonth] = useState(
+    new Date().toISOString().slice(0, 7),
+  );
+  const monthlyTransactions = transactions.filter((transaction) =>
+    transaction.date.startsWith(selectedMonth),
+  );
+
+  const totalIncome = monthlyTransactions
+    .filter((transaction) => transaction.type === "income")
+    .reduce((total, transaction) => total + transaction.amount, 0);
+
+  const totalExpenses = monthlyTransactions
+    .filter((transaction) => transaction.type === "expense")
+    .reduce((total, transaction) => total + transaction.amount, 0);
+
+  const netBalance = totalIncome - totalExpenses;
+
+  const expensesByCategory = monthlyTransactions
+    .filter((transaction) => transaction.type === "expense")
+    .reduce((totals, transaction) => {
+      const categoryName = transaction.category.trim();
+
+      totals[categoryName] = (totals[categoryName] || 0) + transaction.amount;
+
+      return totals;
+    }, {});
+
+  const topSpendingCategory =
+    Object.entries(expensesByCategory).sort((a, b) => b[1] - a[1])[0]?.[0] ||
+    "None";
 
   useEffect(() => {
     fetch("http://localhost:3000/transactions")
@@ -165,6 +196,40 @@ function App() {
   return (
     <main>
       <h1>Cash Flow Tracker</h1>
+
+      <section aria-labelledby="dashboard-heading">
+        <h2 id="dashboard-heading">Monthly Overview</h2>
+
+        <div>
+          <label htmlFor="selectedMonth">Select Month</label>
+          <input
+            id="selectedMonth"
+            type="month"
+            value={selectedMonth}
+            onChange={(event) => setSelectedMonth(event.target.value)}
+          />
+        </div>
+
+        <div>
+          <h3>Total Income</h3>
+          <p>R{totalIncome.toFixed(2)}</p>
+        </div>
+
+        <div>
+          <h3>Total Expenses</h3>
+          <p>R{totalExpenses.toFixed(2)}</p>
+        </div>
+
+        <div>
+          <h3>Net Balance</h3>
+          <p>R{netBalance.toFixed(2)}</p>
+        </div>
+
+        <div>
+          <h3>Top Spending Category</h3>
+          <p>{topSpendingCategory}</p>
+        </div>
+      </section>
 
       <h2>{editingId !== null ? "Edit transaction" : "Add a transaction"}</h2>
 
