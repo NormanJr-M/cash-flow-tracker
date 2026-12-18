@@ -1,4 +1,4 @@
-\# Cash Flow Tracker
+Cash Flow Tracker
 
 
 
@@ -6,7 +6,7 @@ A full-stack personal finance web application for tracking income and expenses, 
 
 
 
-\## Live Demo
+Live Demo
 
 
 
@@ -14,65 +14,65 @@ Coming soon — the application will be deployed online.
 
 
 
-\## Features
+Features
 
 
 
-\- \*\*Transaction management:\*\* Create, view, edit, and delete income and expense transactions.
+Transaction management: Create, view, edit, and delete income and expense transactions.
 
-\- \*\*Monthly dashboard:\*\* View total income, total expenses, net balance, and top spending category for a selected month.
+Monthly dashboard: View total income, total expenses, net balance, and top spending category for a selected month.
 
-\- \*\*Transaction filtering:\*\* Filter transactions by type and category.
+Transaction filtering: Filter transactions by type and category.
 
-\- \*\*Search:\*\* Search transaction categories and notes.
+Search: Search transaction categories and notes.
 
-\- \*\*Responsive interface:\*\* Use the dashboard on desktop and mobile screens.
+Responsive interface: Use the dashboard on desktop and mobile screens.
 
-\- \*\*Dark-themed design:\*\* A modern interface with a technology-inspired visual style.
-
-
-
-\## Technologies Used
+Dark-themed design: A modern interface with a technology-inspired visual style.
 
 
 
-\### Frontend
-
-\- React
-
-\- JavaScript
-
-\- Vite
-
-\- HTML and CSS
+Technologies Used
 
 
 
-\### Backend
+Frontend
 
-\- Node.js
+React
 
-\- Express.js
+JavaScript
 
-\- REST API
+Vite
 
-
-
-\### Tools
-
-\- Git and GitHub
-
-\- npm
-
-\- ESLint
+HTML and CSS
 
 
 
-\## Getting Started
+Backend
+
+Node.js
+
+Express.js
+
+REST API
 
 
 
-\### Prerequisites
+Tools
+
+Git and GitHub
+
+npm
+
+ESLint
+
+
+
+Getting Started
+
+
+
+Prerequisites
 
 
 
@@ -80,27 +80,27 @@ Install the following before running the application:
 
 
 
-\- Node.js and npm
+Node.js and npm
 
-\- Git
-
-
-
-\### 1. Clone the repository
+Git
 
 
 
-```bash
+1. Clone the repository
+
+
+
+bash
 
 git clone https://github.com/NormanJr-M/cash-flow-tracker.git
 
 cd cash-flow-tracker
 
-```
 
 
 
-\### 2. Start the backend
+
+2. Start the backend
 
 
 
@@ -108,7 +108,7 @@ Open a terminal in the project root and run:
 
 
 
-```bash
+bash
 
 cd server
 
@@ -116,7 +116,7 @@ npm install
 
 node server.js
 
-```
+
 
 
 
@@ -132,7 +132,7 @@ Keep this terminal open.
 
 
 
-\### 3. Start the frontend
+3. Start the frontend
 
 
 
@@ -140,7 +140,7 @@ Open a second terminal and run:
 
 
 
-```bash
+bash
 
 cd client
 
@@ -148,7 +148,7 @@ npm install
 
 npm run dev
 
-```
+
 
 
 
@@ -156,39 +156,39 @@ Open the local URL shown in the terminal, usually:
 
 
 
-`http://localhost:5173`
+http://localhost:5173`
 
 
 
-\## Current Limitations
+Current Limitations
 
 
 
-\- Transaction data is currently stored in memory and resets when the backend restarts.
+Transaction data is currently stored in memory and resets when the backend restarts.
 
-\- A persistent database and online deployment are planned improvements.
-
-
-
-\## Future Improvements
+A persistent database and online deployment are planned improvements.
 
 
 
-\- Add persistent database storage.
-
-\- Deploy the frontend and backend for public access.
-
-\- Introduce monthly spending limits and budget tracking.
-
-\- Add automated tests and further validation.
+Future Improvements
 
 
 
-\## Author
+Add persistent database storage.
+
+Deploy the frontend and backend for public access.
+
+Introduce monthly spending limits and budget tracking.
+
+Add automated tests and further validation.
 
 
 
-\*\*Norman Junior Mohale\*\*
+Author
+
+
+
+Norman Junior Mohale
 
 
 
@@ -196,7 +196,7 @@ GitHub: \[NormanJr-M](https://github.com/NormanJr-M)
 
 
 
-\## Project Repository
+Project Repository
 
 
 
