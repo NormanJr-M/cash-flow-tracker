@@ -13,12 +13,30 @@ function App() {
   const [formMessage, setFormMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [filterType, setFilterType] = useState("all");
+  const [filterCategory, setFilterCategory] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedMonth, setSelectedMonth] = useState(
     new Date().toISOString().slice(0, 7),
   );
   const monthlyTransactions = transactions.filter((transaction) =>
     transaction.date.startsWith(selectedMonth),
   );
+  const filteredTransactions = transactions.filter((transaction) => {
+    const matchesType = filterType === "all" || transaction.type === filterType;
+
+    const matchesCategory =
+      filterCategory === "all" ||
+      transaction.category.toLowerCase() === filterCategory.toLowerCase();
+
+    const search = searchTerm.trim().toLowerCase();
+
+    const matchesSearch =
+      transaction.category.toLowerCase().includes(search) ||
+      (transaction.notes || "").toLowerCase().includes(search);
+
+    return matchesType && matchesCategory && matchesSearch;
+  });
 
   const totalIncome = monthlyTransactions
     .filter((transaction) => transaction.type === "income")
@@ -316,6 +334,54 @@ function App() {
 
       <h2>Transactions</h2>
 
+      <div className="transaction-filters">
+        <div>
+          <label htmlFor="filterType">Filter by Type</label>
+          <select
+            id="filterType"
+            value={filterType}
+            onChange={(event) => setFilterType(event.target.value)}
+          >
+            <option value="all">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="filterCategory">Filter by Category</label>
+          <select
+            id="filterCategory"
+            value={filterCategory}
+            onChange={(event) => setFilterCategory(event.target.value)}
+          >
+            <option value="all">All Categories</option>
+            {[
+              ...new Set(
+                transactions.map((transaction) => transaction.category),
+              ),
+            ]
+              .sort()
+              .map((categoryName) => (
+                <option key={categoryName} value={categoryName}>
+                  {categoryName}
+                </option>
+              ))}
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="searchTerm">Search Category or Notes</label>
+          <input
+            id="searchTerm"
+            type="text"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search transactions..."
+          />
+        </div>
+      </div>
+
       {status === "loading" && <p>Loading transactions...</p>}
       {status === "error" && <p>{errorMessage}</p>}
 
@@ -325,20 +391,25 @@ function App() {
 
       {status === "connected" && transactions.length > 0 && (
         <ul>
-          {transactions.map((transaction) => (
-            <li key={transaction.id}>
-              {transaction.date} - {transaction.category} - {transaction.type} -
-              R{transaction.amount.toFixed(2)}
-              {transaction.notes && ` - ${transaction.notes}`}
-              <button type="button" onClick={() => handleEdit(transaction)}>
-                Edit
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(transaction.id)}
-              >
-                Delete
-              </button>
+          {filteredTransactions.map((transaction) => (
+            <li key={transaction.id} className="transaction-item">
+              <span className="transaction-info">
+                {transaction.date} - {transaction.category} - {transaction.type}{" "}
+                - R{transaction.amount.toFixed(2)}
+                {transaction.notes && ` - ${transaction.notes}`}
+              </span>
+              <div className="transaction-actions">
+                <button type="button" onClick={() => handleEdit(transaction)}>
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleDelete(transaction.id)}
+                >
+                  Delete
+                </button>
+              </div>
             </li>
           ))}
         </ul>

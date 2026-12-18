@@ -240,6 +240,25 @@ form button+button {
   box-shadow: none;
 }
 
+.transaction-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px auto;
+}
+
+.transaction-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.transaction-actions {
+  display: inline-flex;
+  gap: 10px;
+  margin-left: 16px;
+}
+
 /* ===== Transaction List ===== */
 ul {
   display: grid;
@@ -308,5 +327,24 @@ main>p {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Responsive transaction rows */
+@media (max-width: 600px) {
+  .transaction-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .transaction-info {
+    overflow-wrap: anywhere;
+  }
+
+  .transaction-actions {
+    margin-left: 0;
+    align-self: flex-start;
   }
 }
