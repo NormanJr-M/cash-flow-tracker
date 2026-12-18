@@ -11,6 +11,7 @@ function App() {
   const [notes, setNotes] = useState("");
   const [formMessage, setFormMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingId, setEditingId] = useState(null);
 
   useEffect(() => {
     fetch("http://localhost:3000/transactions")
@@ -54,19 +55,24 @@ function App() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("http://localhost:3000/transactions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        editingId !== null
+          ? `http://localhost:3000/transactions/${editingId}`
+          : "http://localhost:3000/transactions",
+        {
+          method: editingId !== null ? "PUT" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            type,
+            amount: numericAmount,
+            category,
+            date,
+            notes,
+          }),
         },
-        body: JSON.stringify({
-          type,
-          amount: numericAmount,
-          category,
-          date,
-          notes,
-        }),
-      });
+      );
 
       const data = await response.json();
 
@@ -74,16 +80,51 @@ function App() {
         throw new Error(data.error || "Could not add transaction.");
       }
 
-      setTransactions((currentTransactions) => [...currentTransactions, data]);
+      if (editingId !== null) {
+        setTransactions((currentTransactions) =>
+          currentTransactions.map((transaction) =>
+            transaction.id === editingId ? data.transaction : transaction,
+          ),
+        );
+        setFormMessage("Transaction updated successfully.");
+      } else {
+        setTransactions((currentTransactions) => [
+          ...currentTransactions,
+          data,
+        ]);
+        setFormMessage("Transaction added successfully.");
+      }
+
+      setEditingId(null);
       setAmount("");
       setCategory("");
+      setDate(new Date().toISOString().slice(0, 10));
       setNotes("");
-      setFormMessage("Transaction added successfully.");
     } catch (error) {
       setFormMessage(error.message || "Could not connect to the API.");
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  function handleEdit(transaction) {
+    setEditingId(transaction.id);
+    setType(transaction.type);
+    setAmount(String(transaction.amount));
+    setCategory(transaction.category);
+    setDate(transaction.date);
+    setNotes(transaction.notes);
+    setFormMessage("");
+  }
+
+  function handleCancelEdit() {
+    setEditingId(null);
+    setType("expense");
+    setAmount("");
+    setCategory("");
+    setDate(new Date().toISOString().slice(0, 10));
+    setNotes("");
+    setFormMessage("");
   }
 
   async function handleDelete(transactionId) {
@@ -125,7 +166,7 @@ function App() {
     <main>
       <h1>Cash Flow Tracker</h1>
 
-      <h2>Add a transaction</h2>
+      <h2>{editingId !== null ? "Edit transaction" : "Add a transaction"}</h2>
 
       <form onSubmit={handleSubmit}>
         <div>
@@ -186,8 +227,24 @@ function App() {
         </div>
 
         <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Adding..." : "Add Transaction"}
+          {isSubmitting
+            ? editingId !== null
+              ? "Updating..."
+              : "Adding..."
+            : editingId !== null
+              ? "Update Transaction"
+              : "Add Transaction"}
         </button>
+
+        {editingId !== null && (
+          <button
+            type="button"
+            onClick={handleCancelEdit}
+            disabled={isSubmitting}
+          >
+            Cancel Edit
+          </button>
+        )}
 
         {formMessage && <p role="status">{formMessage}</p>}
       </form>
@@ -208,6 +265,9 @@ function App() {
               {transaction.date} - {transaction.category} - {transaction.type} -
               R{transaction.amount.toFixed(2)}
               {transaction.notes && ` - ${transaction.notes}`}
+              <button type="button" onClick={() => handleEdit(transaction)}>
+                Edit
+              </button>
               <button
                 type="button"
                 onClick={() => handleDelete(transaction.id)}
